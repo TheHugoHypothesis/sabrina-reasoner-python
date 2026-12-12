@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+### Fixed
+
+- A file name that does not exist (`Reasoner().classify("pizza.owl")` outside its folder) was read as ontology text and failed with a parse error from SABRINA. A single-line string without ontology syntax (`(`, `<`, `@prefix`) is now always a path, and a missing file raises `FileNotFoundError` with the absolute path.
+
 ## 0.1.0 (2026-12-12)
 
 First release.

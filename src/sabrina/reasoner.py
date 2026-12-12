@@ -27,10 +27,21 @@ def _guess_suffix(text: str) -> str:
     return ".ttl"  # Turtle; N-Triples is a subset
 
 
+def _looks_like_text(s: str) -> bool:
+    """Ontology text, not a file name: several lines, or syntax no path has (OFN parentheses,
+    IRIs in angle brackets, Turtle directives)."""
+    t = s.lstrip()
+    return "\n" in s or "(" in s or "<" in s or t.startswith(("@prefix", "@base", "PREFIX", "BASE"))
+
+
 def _is_path(source: Source) -> bool:
-    if isinstance(source, os.PathLike):
+    """A path to a file, or ontology text. A path must exist: a missing file is an error
+    rather than being read as (invalid) ontology text."""
+    if isinstance(source, os.PathLike) or not _looks_like_text(str(source)):
+        if not os.path.isfile(source):
+            raise FileNotFoundError(f"ontology file not found: {os.path.abspath(os.fspath(source))}")
         return True
-    return "\n" not in source and len(source) < 4096 and os.path.isfile(source)
+    return False
 
 
 class Reasoner:
