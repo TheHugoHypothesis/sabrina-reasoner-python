@@ -1,17 +1,17 @@
 {
   "repository": "TheHugoHypothesis/sabrina-reasoner",
-  "version": "1.4.5",
+  "version": "1.4.6",
   "platform": "linux-x86_64",
   "binaries": {
     "sabrina-query": {
       "asset": "sabrina-query-linux-x86_64",
-      "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.4.5/sabrina-query-linux-x86_64",
-      "sha256": "73d6a5c47dd7e755fb7ec5fe5cd67b33eff8843d65a018a8495a0d7942a92c03"
+      "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.4.6/sabrina-query-linux-x86_64",
+      "sha256": "f9c02d172c809bbd2457fde49324d501833cd01aee1cef3c4003c8fb1a7c8058"
     },
     "sabrina-session": {
       "asset": "sabrina-session-linux-x86_64",
-      "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.4.5/sabrina-session-linux-x86_64",
-      "sha256": "db032b67a79306cf804cae94ef3856c74d10e511776829aac82036ffea190e2c"
+      "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.4.6/sabrina-session-linux-x86_64",
+      "sha256": "fc0dda1fa45f1c9673087947fcfeaf3c33e8f51d9ec558e994d863898fddf21c"
     }
   }
 }

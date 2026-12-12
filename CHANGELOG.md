@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 (2026-12-12)
+
+### Changed
+
+- Bundles SABRINA v1.4.6: ontologies whose role hierarchy is not regular no longer hang. The default profile decides them with the certified engines, and `owl2-dl-strict` rejects them in milliseconds.
+
 ## 0.1.3 (2026-12-12)
 
 ### Changed
