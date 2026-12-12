@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 (2026-12-12)
+
+### Changed
+
+- Bundles SABRINA v1.4.5: `Session` answers carry `real_semantics_certified`, so `.certified` is correct in sessions (it was always `False`), and they say `lean_verified: False` when SWRL grounding is not exact, as one-shot `Reasoner` calls do.
+
 ## 0.1.2 (2026-12-12)
 
 ### Added
