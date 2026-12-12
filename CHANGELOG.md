@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.2 (unreleased)
+
+### Added
+
+- `Session(catalog=...)` and `Session.load(..., catalog=...)`: the documents an OASIS XML catalog names (Protégé's `catalog-v001.xml`) are sent as the session's imports, as `Reasoner(catalog=...)` resolves them. `read_catalog(path)` returns that map.
+- `Materialization.save(path)` writes the rendered ontology.
+
+### Changed
+
+- Bundles SABRINA v1.4.4: classification, realization and materialization of ontologies with many individuals no longer stall (FPSO-BS: 14 s, 21 s and 22 s, certified; none finished before).
+
 ## 0.1.1 (2026-12-12)
 
 ### Fixed
