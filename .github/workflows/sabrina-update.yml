@@ -1,0 +1,58 @@
+name: Track SABRINA releases
+
+# Daily (or on demand): if SABRINA has a newer release than the lock, update the lock, run the
+# tests against the new binaries, and open a pull request. Merging it and tagging releases a
+# wheel with the new binaries.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "SABRINA version to lock (default: latest release)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lock the new release
+        id: lock
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          current=$(python scripts/sabrina_lock.py show | python -c "import json,sys; print(json.load(sys.stdin)['version'])")
+          target="${{ inputs.version }}"; target="${target:-$(python scripts/sabrina_lock.py latest)}"
+          echo "current=$current target=$target"
+          if [ "$current" = "$target" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          python scripts/sabrina_lock.py update "$target"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "version=$target" >> "$GITHUB_OUTPUT"
+      - name: Test against the new binaries
+        if: steps.lock.outputs.changed == 'true'
+        run: |
+          python scripts/sabrina_lock.py fetch build/sabrina-bin
+          python -m pip install --quiet -e '.[owlready2,test]'
+          SABRINA_BIN_DIR="$PWD/build/sabrina-bin" python -m pytest -q tests
+      - name: Open a pull request
+        if: steps.lock.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          v=${{ steps.lock.outputs.version }}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "sabrina-v$v"
+          git commit -am "Lock SABRINA v$v"
+          git push -f origin "sabrina-v$v"
+          gh pr create --title "Lock SABRINA v$v" \
+            --body "Locks the SABRINA v$v binaries (SHA-256 from its checksums.txt); tests pass against them." \
+            || echo "pull request already open"

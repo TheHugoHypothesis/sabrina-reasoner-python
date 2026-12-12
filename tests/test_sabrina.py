@@ -1,0 +1,102 @@
+"""Tests against real SABRINA binaries (SABRINA_BIN_DIR, the bundled ones, or PATH)."""
+import pytest
+
+import sabrina
+from sabrina import Reasoner, Session, UnsupportedError
+
+try:
+    sabrina.find_executable("sabrina-query")
+    sabrina.find_executable("sabrina-session")
+except sabrina.ExecutableNotFound:  # pragma: no cover
+    pytest.skip("SABRINA binaries not found", allow_module_level=True)
+
+EX = "http://example.org/a#"
+ANIMALS = f"""Prefix(:=<{EX}>)
+Ontology(<http://example.org/a>
+  SubClassOf(:Dog :Mammal)
+  SubClassOf(:Mammal :Animal)
+  EquivalentClasses(:Pet ObjectSomeValuesFrom(:ownedBy :Person))
+  InverseObjectProperties(:ownedBy :owns)
+  DisjointClasses(:Dog :Cat)
+  SubClassOf(:Weird ObjectIntersectionOf(:Dog :Cat))
+  ClassAssertion(:Dog :fido)
+  ClassAssertion(:Person :ann)
+  ObjectPropertyAssertion(:owns :ann :fido)
+)"""
+INCONSISTENT = f"""Prefix(:=<{EX}>)
+Ontology( DisjointClasses(:Dog :Cat) ClassAssertion(:Dog :x) ClassAssertion(:Cat :x) )"""
+
+
+@pytest.fixture(scope="module")
+def r():
+    return Reasoner(workers=4)
+
+
+def test_classify(r):
+    c = r.classify(ANIMALS)
+    assert c.verdict == "CLASSIFIED" and c.consistent and c.certified
+    assert c.direct_parents[EX + "Dog"] == [EX + "Mammal"]
+    assert (EX + "Dog", EX + "Animal") in c.subsumptions
+    assert c.unsatisfiable == [EX + "Weird"]
+
+
+def test_classify_path(r, tmp_path):
+    p = tmp_path / "animals.ofn"
+    p.write_text(ANIMALS)
+    assert r.classify(p).direct_parents[EX + "Mammal"] == [EX + "Animal"]
+    assert r.classify(str(p)).consistent
+
+
+def test_realize(r):
+    real = r.realize(ANIMALS)
+    assert set(real.types[EX + "fido"]) >= {EX + "Dog", EX + "Mammal", EX + "Animal", EX + "Pet"}
+    assert EX + "Pet" in real.direct_types[EX + "fido"]
+
+
+def test_materialize(r):
+    m = r.materialize(ANIMALS)
+    assert m.verdict == "MATERIALIZED" and m.lean_verified
+    assert f"ClassAssertion(<{EX}Pet> <{EX}fido>)" in m.text
+    assert f"ObjectPropertyAssertion(<{EX}ownedBy> <{EX}fido> <{EX}ann>)" in m.text
+
+
+def test_entails(r):
+    assert r.entails(ANIMALS, "ClassAssertion(:Animal :fido)").entailed is True
+    q = r.entails(ANIMALS, "SubClassOf(:Animal :Dog)")
+    assert q.entailed is False and q.verdict == "SENTENCE_INDEPENDENT"
+    assert r.entails(ANIMALS, "ClassAssertion(:Cat :fido)").verdict == "REFUTED"
+
+
+def test_consistency(r):
+    assert r.is_consistent(ANIMALS).consistent
+    assert not r.is_consistent(INCONSISTENT).consistent
+    assert not r.classify(INCONSISTENT).consistent
+    assert not r.materialize(INCONSISTENT).consistent
+
+
+def test_explain(r):
+    e = r.explain(ANIMALS, "SubClassOf(:Dog :Animal)")
+    assert e.entailed and len(e.justifications) == 1 and len(e.justifications[0]) == 2
+    e = r.explain(INCONSISTENT)
+    assert e.inconsistent and len(e.justifications[0]) == 3
+
+
+def test_unsupported(r):
+    with pytest.raises(UnsupportedError):
+        r.classify("Prefix(:=<http://e.org/>) Ontology( SubClassOf(:A )")
+
+
+def test_session():
+    with Session() as s:
+        assert s.load(ANIMALS)["ok"]
+        aid = s.add("ClassAssertion(:Cat :tom)")
+        assert s.entails("ClassAssertion(:Cat :tom)").entailed
+        bad = s.add("ClassAssertion(:Dog :tom)")
+        assert not s.is_consistent().consistent
+        assert len(s.explain().justifications) >= 1
+        s.retract(bad)
+        assert s.is_consistent().consistent
+        assert (EX + "Dog", EX + "Animal") in s.classify().subsumptions
+        assert EX + "Cat" in s.realize().types[EX + "tom"]
+        s.retract(aid)
+        assert s.status()["ok"]

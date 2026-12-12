@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Cache the locked SABRINA binaries
+        uses: actions/cache@v4
+        with:
+          path: build/sabrina-bin
+          key: sabrina-${{ hashFiles('src/sabrina/sabrina.lock') }}
+      - name: Fetch the locked SABRINA binaries (SHA-256 verified)
+        run: python scripts/sabrina_lock.py fetch build/sabrina-bin
+      - name: Test
+        run: |
+          python -m pip install --quiet -e '.[owlready2,test]'
+          SABRINA_BIN_DIR="$PWD/build/sabrina-bin" python -m pytest -q tests
+
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build (twice) and check reproducibility
+        run: |
+          python -m pip install --quiet build==1.5.0 wheel==0.48.0
+          scripts/build_wheel.sh dist
+          scripts/build_wheel.sh dist2
+          ( cd dist && sha256sum * ) > a.txt
+          ( cd dist2 && sha256sum * ) > b.txt
+          diff a.txt b.txt && cat a.txt
+      - name: Test the installed wheel (bundled binaries only)
+        run: |
+          python -m venv /tmp/w && /tmp/w/bin/pip install --quiet dist/*.whl 'owlready2>=0.45' pytest
+          cd /tmp && /tmp/w/bin/python -m pytest -q "$GITHUB_WORKSPACE/tests"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
