@@ -20,7 +20,14 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository; actions/checkout supports SHA-1 only)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --quiet origin "${GITHUB_REF}"
+          git checkout --quiet "${GITHUB_SHA}"
+          echo "object format: $(git rev-parse --show-object-format), at $(git rev-parse --short HEAD)"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
