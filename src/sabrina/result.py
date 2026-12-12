@@ -1,6 +1,7 @@
 """Typed views of SABRINA's JSON responses (`sabrina-result-v1`)."""
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
@@ -116,6 +117,11 @@ class Realization(Result):
 class Materialization(Result):
     text: str = ""
     """The rendered ontology (OFN, Turtle or RDF/XML)."""
+
+    def save(self, path: "os.PathLike[str] | str") -> None:
+        """Write the rendered ontology to `path` (UTF-8)."""
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(self.text)
 
     @property
     def consistent(self) -> bool:

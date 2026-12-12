@@ -6,11 +6,30 @@ import json
 import os
 import subprocess
 from pathlib import Path
-from typing import Mapping, Optional
+from typing import Dict, Mapping, Optional
+from xml.etree import ElementTree
 
 from ._exe import find_executable
 from .reasoner import Source, _is_path
 from .result import Classification, Explanation, QueryResult, Realization, Result, SabrinaError, check
+
+
+def read_catalog(catalog: Source) -> Dict[str, str]:
+    """Imported ontology IRI → document text for every `<uri name=... uri=...>` entry of an
+    OASIS XML catalog (as Protégé writes `catalog-v001.xml`), resolved against its folder.
+    Entries whose file is missing are skipped; SABRINA reports an unresolved import itself."""
+    base = Path(catalog).resolve().parent
+    out: Dict[str, str] = {}
+    for el in ElementTree.parse(catalog).getroot().iter():
+        if el.tag.rsplit("}", 1)[-1] != "uri":
+            continue
+        name, uri = el.get("name"), el.get("uri")
+        if not name or not uri or "://" in uri and not uri.startswith("file:"):
+            continue
+        path = base / (uri[len("file:"):] if uri.startswith("file:") else uri)
+        if path.is_file():
+            out[name] = path.read_text(encoding="utf-8")
+    return out
 
 
 class Session:
@@ -25,7 +44,8 @@ class Session:
             s.entails("ClassAssertion(:Mammal :fido)").entailed
     """
 
-    def __init__(self, executable: Optional[Source] = None):
+    def __init__(self, executable: Optional[Source] = None, *, catalog: Optional[Source] = None):
+        self.catalog = catalog
         self.executable = find_executable("sabrina-session", executable)
         self._proc = subprocess.Popen([self.executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=subprocess.DEVNULL, text=True, bufsize=1)
@@ -51,16 +71,21 @@ class Session:
     # -- commands -------------------------------------------------------------------------
 
     def load(self, source: Source, *, id: Optional[str] = None, imports: Optional[Mapping[str, str]] = None,
+             catalog: Optional[Source] = None,
              dl_profile: Optional[str] = None, swrl_profile: Optional[str] = None,
              workers: Optional[int] = None, strategy: Optional[Mapping[str, object]] = None) -> Result:
         """Replace the session's ontology (any input syntax; a path or the text).
 
-        `imports` maps imported ontology IRIs to their document text.
+        `imports` maps imported ontology IRIs to their document text; `catalog` (or the
+        session's) adds every document an OASIS XML catalog names, like `Reasoner(catalog=...)`.
         """
         text = Path(source).read_text(encoding="utf-8") if _is_path(source) else str(source)
         cmd: dict = {"cmd": "load_tbox", "ofn": text}
         if id: cmd["id"] = id
-        if imports: cmd["imports"] = dict(imports)
+        catalog = catalog if catalog is not None else self.catalog
+        lib = read_catalog(catalog) if catalog else {}
+        if imports: lib.update(imports)
+        if lib: cmd["imports"] = lib
         if dl_profile: cmd["dl_profile"] = dl_profile
         if swrl_profile: cmd["swrl_profile"] = swrl_profile
         if workers: cmd["workers"] = workers

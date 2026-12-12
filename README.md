@@ -29,6 +29,7 @@ c.lean_verified, c.real_semantics_certified
 
 r.realize("abox.ttl").types                   # individual -> every entailed named class
 r.materialize("abox.ttl").text                # inferred axioms (OFN; format="ttl" / "rdfxml")
+r.materialize("abox.ttl", format="ttl").save("inferred.ttl")
 r.is_consistent("abox.ttl").consistent
 q = r.entails("abox.ttl", "SubClassOf(:Dog :Animal)")
 q.entailed, q.verdict                         # True/False; ENTAILED, REFUTED or SENTENCE_INDEPENDENT
@@ -45,7 +46,7 @@ For many queries against one ontology, a session keeps the prepared ontology, it
 ```python
 from sabrina import Session
 
-with Session() as s:
+with Session(catalog="catalog-v001.xml") as s:   # imports resolved like Reasoner(catalog=...)
     s.load("fpso.owl")
     fid = s.add("ClassAssertion(:Separator :v101)")
     s.entails("ClassAssertion(:Equipment :v101)").entailed

@@ -100,3 +100,25 @@ def test_session():
         assert EX + "Cat" in s.realize().types[EX + "tom"]
         s.retract(aid)
         assert s.status()["ok"]
+
+
+def test_materialization_save(tmp_path):
+    m = Reasoner(workers=4).materialize(ANIMALS)
+    out = tmp_path / "inferred.ofn"
+    m.save(out)
+    assert out.read_text(encoding="utf-8") == m.text
+
+
+def test_session_catalog(tmp_path):
+    from sabrina import Session, read_catalog
+    (tmp_path / "base.ofn").write_text(
+        "Prefix(:=<http://e.org/>)\nOntology(<http://e.org/base>\n SubClassOf(:Dog :Mammal)\n)\n")
+    (tmp_path / "catalog-v001.xml").write_text(
+        '<?xml version="1.0"?>\n<catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">\n'
+        '  <uri name="http://e.org/base" uri="base.ofn"/>\n</catalog>\n')
+    assert set(read_catalog(tmp_path / "catalog-v001.xml")) == {"http://e.org/base"}
+    main = ("Prefix(:=<http://e.org/>)\nOntology(<http://e.org/main>\n Import(<http://e.org/base>)\n"
+            " ClassAssertion(:Dog :rex)\n)\n")
+    with Session(catalog=tmp_path / "catalog-v001.xml") as s:
+        s.load(main)
+        assert s.entails("ClassAssertion(<http://e.org/Mammal> <http://e.org/rex>)").entailed
