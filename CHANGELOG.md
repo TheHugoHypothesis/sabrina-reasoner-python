@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.5 (2026-12-14)
+
+### Changed
+
+- Bundles SABRINA v1.4.7:
+  - Certified symbolic data-variable SWRL reasoning (data-value CEGAR with per-instance roll-up), `owl:real` certification for complex queries and materialization, and derivation-log-checked global saturation.
+  - All 6 extended-sample classification timeouts solved under 60 s (`ore_ont_16708`, `ore_ont_7668` Wine, `ore_ont_14012`, `ore_ont_16853`, `ore_ont_9540`, `ore_ont_9577` COSMO) plus faster tableau data-range caching and large-ABox coupled classification.
+  - Kernel-verified OWL 2 RL + SWRL incremental DRed engine (`rl-incremental` mode in `Session`), broader model patching with a session witness pool, faster EL++ DRed, extended TBox class-level query lower bounds, and small-ABox SWRL stall fixes.
+
 ## 0.1.4 (2026-12-12)
 
 ### Changed
