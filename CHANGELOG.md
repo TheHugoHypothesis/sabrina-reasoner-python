@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.6 (2026-12-14)
+
+### Changed
+
+- Bundles SABRINA v1.4.8:
+  - Unconditional `owl:real` official-semantics certification (`real_semantics_certified: true`) across all rule-free OWL 2 DL inputs and services (classification, realization, materialization, complex queries, consistency, explanations), including irrational facet bounds and custom datatypes.
+  - Certified ABox abstraction with clash-guided lazy refinement for faster realization and materialization on large ABoxes.
+  - Certified unrestricted `--classify` on SWRL rule ontologies (`classifyWithRulesV_unrestricted_correct`).
+
 ## 0.1.5 (2026-12-14)
 
 ### Changed
