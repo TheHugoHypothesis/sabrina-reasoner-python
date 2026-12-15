@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.7 (2026-12-15)
+
+### Changed
+
+- Bundles SABRINA v1.4.9:
+  - Certified EL-Core ⊥-locality modular classification (`ELCoreModular`) and certified positive-monotone object-property erasure (`univObjProp_erasure_exact`), classifying 70k–90k-class mostly-EL++ ontologies in 11–20 s at 1–3.4 GiB RSS.
+  - Certified EL++ simple-ABox separation (`classifyCompactELWithSimpleABox`), `SubClassOf(C₁, ¬C₂)` EL++ normalization, and `ABoxAbstraction` `covered = true` short-circuit.
+  - Ordered `xsd:decimal`/`xsd:float`/`xsd:double` interval pruning and $O(\log K)$-bit rational witnesses in `WiderData`, `Graph.lean` queue-detach >15× saturation speedup, and $O(\sum |S[\text{mid}]|)$ `ParallelEL` `directParents` (full ORE 2015 corpus: **1,854 / 1,920 = 96.56%** decided).
+
 ## 0.1.6 (2026-12-14)
 
 ### Changed
