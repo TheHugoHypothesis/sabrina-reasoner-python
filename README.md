@@ -37,7 +37,7 @@ r.explain("abox.ttl", "SubClassOf(:Dog :Animal)").justifications   # minimal axi
 r.explain("broken.owl").justifications        # why it is inconsistent
 ```
 
-Queries are OWL 2 Functional-Style axioms; the ontology's prefixes apply. Responses with no answer raise `UnsupportedError` (parse error, invalid option, input outside the supported fragment; see `.reason`) or `RejectedError` (an engine's evidence failed the proof checker: please report it). The full JSON response is in `.raw`.
+Queries are OWL 2 Functional-Style axioms; the ontology's prefixes apply. Responses with no answer raise `UnsupportedError` (parse error, invalid option, input outside the supported fragment; see `.reason`) `RejectedError` (an engine's evidence failed the proof checker: please report it), or `UndecidedError` (a classification, realization or materialization answered `UNKNOWN`: no answer was proved, for example with rules whose data variables cannot be grounded exactly). An undecided query gives `None` for `entailed` and `consistent`. The full JSON response is in `.raw`.
 
 ## Sessions
 

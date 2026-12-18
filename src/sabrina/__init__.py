@@ -12,12 +12,12 @@ Every result carries `lean_verified` (proved engine or checked certificate) and
 from ._exe import ExecutableNotFound, find_executable
 from .reasoner import Reasoner
 from .result import (Classification, Explanation, Materialization, QueryResult, Realization, RejectedError,
-                     Result, SabrinaError, UnsupportedError)
+                     Result, SabrinaError, UndecidedError, UnsupportedError)
 from .session import Session, read_catalog
 from ._version import SABRINA_VERSION, __version__
 
 __all__ = [
     "Reasoner", "Session", "read_catalog", "Result", "Classification", "Realization", "Materialization", "QueryResult",
-    "Explanation", "SabrinaError", "UnsupportedError", "RejectedError", "ExecutableNotFound",
+    "Explanation", "SabrinaError", "UnsupportedError", "RejectedError", "UndecidedError", "ExecutableNotFound",
     "find_executable", "__version__", "SABRINA_VERSION",
 ]

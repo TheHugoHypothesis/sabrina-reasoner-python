@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.8 (2026-12-18)
+
+### Changed
+
+- Bundles SABRINA v1.4.10:
+  - `--materialize` completeness proved for sub-classes, types, same individuals, sub-object-properties and sub-data-properties, stated so that a missing axiom breaks it; with DL-safe rules also under inexact grounding (certified CEGAR route).
+  - Inferred `SubDataPropertyOf` axioms are written, and `SubObjectPropertyOf` is direct-only by default (full closure with `all_inferred`).
+  - Answers `UNKNOWN` instead of an unproved "consistent" where rules' data variables cannot be grounded exactly and consistency stays undecided.
+  - Release binaries for macOS and Windows next to Linux (this wheel still bundles Linux x86_64).
+
+### Added
+
+- `UndecidedError`, raised when a classification, realization or materialization answers `UNKNOWN`; `QueryResult.consistent` is `None` for an `UNKNOWN` answer.
 ## 0.1.7 (2026-12-15)
 
 ### Changed

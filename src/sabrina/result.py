@@ -22,6 +22,12 @@ class RejectedError(SabrinaError):
     """`REJECTED`: an engine's evidence failed the Kernel check; nothing is claimed. Please report it."""
 
 
+class UndecidedError(SabrinaError):
+    """`UNKNOWN` for a classification, realization or materialization: no answer was proved, for
+    example because rules ground data variables inexactly and consistency stayed undecided
+    (see `.reason`)."""
+
+
 @dataclass
 class Result:
     """One response. `raw` is the JSON object as SABRINA printed it."""
@@ -131,7 +137,10 @@ class Materialization(Result):
 @dataclass(repr=False)
 class QueryResult(Result):
     @property
-    def consistent(self) -> bool:
+    def consistent(self) -> Optional[bool]:
+        """False if the ontology is inconsistent, None if undecided (`UNKNOWN`), True otherwise."""
+        if self.verdict == "UNKNOWN":
+            return None
         return self.verdict != "INCONSISTENT_ONTOLOGY"
 
     @property
@@ -173,7 +182,11 @@ class Explanation(Result):
 
 
 def check(result: Result) -> Result:
-    """Raise for responses without an answer (`UNSUPPORTED`, `REJECTED`); return the rest."""
+    """Raise for responses without an answer (`UNSUPPORTED`, `REJECTED`, and `UNKNOWN` for a
+    classification, realization or materialization); return the rest. An `UNKNOWN` query or
+    explanation is returned: its `entailed` / `consistent` / `inconsistent` give None."""
+    if result.verdict == "UNKNOWN" and isinstance(result, (Classification, Realization, Materialization)):
+        raise UndecidedError(f"SABRINA: UNKNOWN ({result.reason or 'no answer was proved'})", result)
     if result.verdict == "UNSUPPORTED":
         raise UnsupportedError(f"SABRINA: UNSUPPORTED ({result.reason or 'no reason given'})", result)
     if result.verdict == "REJECTED":

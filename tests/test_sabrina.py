@@ -2,7 +2,7 @@
 import pytest
 
 import sabrina
-from sabrina import Reasoner, Session, UnsupportedError
+from sabrina import Reasoner, Session, UndecidedError, UnsupportedError
 
 try:
     sabrina.find_executable("sabrina-query")
@@ -84,6 +84,34 @@ def test_explain(r):
 def test_unsupported(r):
     with pytest.raises(UnsupportedError):
         r.classify("Prefix(:=<http://e.org/>) Ontology( SubClassOf(:A )")
+
+
+# Inconsistent under the rule semantics: a's dF-value is above 5 (range of r), the rule copies it
+# into s, and dF is disjoint from s. Grounding data variables on candidate literals misses that
+# instance, and the data-value check cannot decide it, so SABRINA answers UNKNOWN (v1.4.10).
+INEXACT = f"""Prefix(:=<{EX}>)
+Prefix(xsd:=<http://www.w3.org/2001/XMLSchema#>)
+Prefix(owl:=<http://www.w3.org/2002/07/owl#>)
+Ontology(
+  Declaration(Class(:C)) Declaration(DataProperty(:r)) Declaration(DataProperty(:s))
+  Declaration(DataProperty(:dF)) Declaration(NamedIndividual(:a))
+  EquivalentClasses(owl:Thing ObjectOneOf(:a))
+  DataPropertyRange(:r DatatypeRestriction(xsd:integer xsd:minExclusive "5"^^xsd:integer))
+  DataPropertyAssertion(:r :a "7"^^xsd:integer)
+  SubDataPropertyOf(:dF :r) DisjointDataProperties(:dF :s)
+  ClassAssertion(DataSomeValuesFrom(:dF rdfs:Literal) _:w)
+  DLSafeRule(Body(DataPropertyAtom(:r Variable(<urn:swrl#x>) Variable(<urn:swrl#v>))
+      BuiltInAtom(<http://www.w3.org/2003/11/swrlb#greaterThan> Variable(<urn:swrl#v>) "5"^^xsd:integer))
+    Head(DataPropertyAtom(:s Variable(<urn:swrl#x>) Variable(<urn:swrl#v>))))
+)"""
+
+
+def test_undecided(r):
+    with pytest.raises(UndecidedError) as e:
+        r.classify(INEXACT)
+    assert "grounding" in (e.value.result.reason or "")
+    with pytest.raises(UndecidedError):
+        r.materialize(INEXACT)
 
 
 def test_session():
