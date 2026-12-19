@@ -29,9 +29,15 @@ python3 "$here/scripts/normalize_sdist.py" "$out"/sabrina_reasoner-*.tar.gz
 for plat in $(python3 "$here/scripts/sabrina_lock.py" platforms); do
   echo "=== building wheel for $plat"
   wheel_tag=$(python3 -c "import sys; sys.path.insert(0, '$here/scripts'); from sabrina_lock import PLATFORMS; print(PLATFORMS['$plat']['wheel_tag'])")
-  rm -rf "$pkgbin" "$work/wheel"; mkdir -p "$pkgbin"
+  # Remove every intermediate between iterations: setuptools's `build/lib/sabrina/bin/` is
+  # additive, so leftover binaries from one platform would leak into the next wheel.
+  rm -rf "$pkgbin" "$work/wheel" "$work/lib" "$work"/bdist.* "$here"/*.egg-info
+  mkdir -p "$pkgbin"
   python3 "$here/scripts/sabrina_lock.py" fetch "$work/sabrina-bin-$plat" "$plat"
   cp -a "$work/sabrina-bin-$plat"/. "$pkgbin/"
+  # The fetched binaries' mtimes depend on when they were downloaded, so the wheel's zip entries
+  # would differ between builds; pin them to SOURCE_DATE_EPOCH for reproducibility.
+  find "$pkgbin" -type f -exec touch -d "@$SOURCE_DATE_EPOCH" {} +
   python3 -m build --wheel --outdir "$work/wheel" "$here"
   python3 -m wheel tags --remove --python-tag py3 --abi-tag none --platform-tag "$wheel_tag" \
     "$work"/wheel/sabrina_reasoner-*.whl
