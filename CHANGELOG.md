@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.9 (2026-12-19)
+
+### Changed
+
+- Bundles SABRINA v1.4.11:
+  - Release binaries built with profile-guided optimization and ThinLTO: classification about 12% faster, answers unchanged.
+  - The Turtle and RDF/XML readers refuse invalid documents (both W3C RDF 1.1 syntax suites pass in full); an ontology file with, for example, spaces in a Turtle IRI now raises `UnsupportedError` with the parse error.
+  - Ontologies that use a long prefix or individual IRI many times no longer need a copy of it per use (a fuzzing finding: over 12 GB for a 600 KB document).
+  - Parser checks (W3C suites, round trips, fuzzing) run in CI and nightly.
+
 ## 0.1.8 (2026-12-18)
 
 ### Changed

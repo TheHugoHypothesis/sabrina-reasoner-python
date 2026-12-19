@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-__version__ = "0.1.8"
+__version__ = "0.1.9"
 
 _LOCK = json.loads((Path(__file__).resolve().parent / "sabrina.lock").read_text())
 
