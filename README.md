@@ -9,11 +9,18 @@ Python client for [SABRINA](https://github.com/TheHugoHypothesis/sabrina-reasone
 ## Install
 
 ```sh
-pip install sabrina-reasoner              # Linux x86_64: the wheel bundles SABRINA
+pip install sabrina-reasoner              # the wheel bundles SABRINA for your platform
 pip install 'sabrina-reasoner[owlready2]' # with the owlready2 integration
 ```
 
-On Linux x86_64 (glibc ≥ 2.17) the wheel contains the SABRINA binaries, so nothing else is needed. Elsewhere, or to use your own build, point the client at them with `SABRINA_BIN_DIR` (a directory holding `sabrina-query` and `sabrina-session`), `SABRINA_QUERY` / `SABRINA_SESSION`, or put them on `PATH`. SABRINA releases: <https://github.com/TheHugoHypothesis/sabrina-reasoner/releases>.
+Pre-built wheels bundle the SABRINA binaries (SHA-256 verified) for:
+
+- Linux x86_64 (glibc ≥ 2.17, GMP, libuv and the C++ runtime linked statically)
+- macOS arm64 (Apple Silicon, macOS 11+)
+- macOS x86_64 (Intel, macOS 10.13+)
+- Windows x86_64
+
+On any other platform `pip` installs the source distribution, which has no binaries: build SABRINA from source (<https://github.com/TheHugoHypothesis/sabrina-reasoner>), or download a release binary and point the client at it with `SABRINA_BIN_DIR` (a directory holding `sabrina-query` and `sabrina-session`), `SABRINA_QUERY` / `SABRINA_SESSION`, or put them on `PATH`. SABRINA releases: <https://github.com/TheHugoHypothesis/sabrina-reasoner/releases>.
 
 ## One-shot reasoning
 

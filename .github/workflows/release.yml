@@ -37,7 +37,7 @@ jobs:
           scripts/build_wheel.sh dist
       - name: Test the installed wheel
         run: |
-          python -m venv /tmp/w && /tmp/w/bin/pip install --quiet dist/*.whl 'owlready2>=0.45' pytest
+          python -m venv /tmp/w && /tmp/w/bin/pip install --quiet dist/*manylinux*.whl 'owlready2>=0.45' pytest
           cd /tmp && /tmp/w/bin/python -m pytest -q "$GITHUB_WORKSPACE/tests"
       - uses: actions/attest-build-provenance@v2
         with:

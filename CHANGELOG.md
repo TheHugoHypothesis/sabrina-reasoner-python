@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.10 (2026-12-19)
+
+### Added
+
+- **Pre-built wheels for four platforms**: Linux x86_64, macOS arm64, macOS x86_64 and Windows x86_64. Each wheel bundles the SABRINA binaries for its platform (SHA-256 verified from the release's `checksums.txt`). The source distribution continues to use a SABRINA found on `PATH`, for other platforms.
+
+### Changed
+
+- Bundles SABRINA v1.4.12:
+  - Five ontologies that had regressed to timeouts between v1.4.8 and v1.4.11 are decided again (`ore_ont_4141`, `5544`, `10929`, `4572` through `hybrid-fast` in 1–13 s; `ore_ont_8737` in 18 s). The wider ABox-abstraction trigger of v1.4.11 reverted to the original v1.4.8 heuristic, and the modular EL-core engine now skips above 2 M axioms.
+  - `subsumption_count` now reports the same number across every classification engine (entailed `(sub, sup)` pairs with satisfiable `sub`); hierarchies and `direct_parent_edges` were already identical.
+  - Nightly benchmark 2026-12-19 on main: 1 869 / 1 936 decided (1 866 Lean-verified), −25 % total time versus the v1.4.11 baseline on the commonly decided ontologies.
+- `sabrina.lock` now records the binaries for every supported platform. `sabrina_lock.py fetch <dir> [<platform>]` picks the host platform by default.
+
 ## 0.1.9 (2026-12-19)
 
 ### Changed
