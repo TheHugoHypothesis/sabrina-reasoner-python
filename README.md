@@ -1,6 +1,6 @@
 # sabrina-reasoner (Python)
 
-Python client for [SABRINA](https://github.com/TheHugoHypothesis/sabrina-reasoner), a kernel-verified OWL 2 DL and DL-safe SWRL reasoner written in Lean 4. Every answer says what guarantees it carries:
+Python client for [SABRINA](https://github.com/TheHugoHypothesis/sabrina-reasoner), a verified reasoner for OWL 2 DL ontologies and DL-safe SWRL rules, written in Lean 4. Every answer says what guarantees it carries:
 
 - `lean_verified`: it came from an engine proved correct in Lean, or from a certificate a proved checker accepted.
 - `real_semantics_certified`: a theorem states it under the official OWL 2 Direct Semantics with the OWL 2 datatype map (`owl:real` included).
@@ -33,6 +33,7 @@ r = Reasoner(workers=16)                      # also: catalog=, import_dir=, dl_
 c = r.classify("pizza.owl")
 c.consistent, c.unsatisfiable, c.direct_parents, c.equivalences, c.subsumptions
 c.lean_verified, c.real_semantics_certified
+c.warnings                                    # parts of the document OWL 2 does not allow, and how they were read
 
 r.realize("abox.ttl").types                   # individual -> every entailed named class
 r.materialize("abox.ttl").text                # inferred axioms (OFN; format="ttl" / "rdfxml")

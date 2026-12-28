@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 (2026-12-28)
+
+### Added
+
+- **`Result.warnings`:** parts of the document that OWL 2 does not allow, such as a malformed `xsd:pattern`, and how SABRINA read them. Such documents used to raise `UnsupportedError`. They are now answered without `lean_verified`; `dl_profile="owl2-dl-strict"` still refuses them.
+
+### Changed
+
+- Bundles SABRINA v1.5.0 (was v1.4.12; [full changelog](https://github.com/TheHugoHypothesis/sabrina-reasoner/blob/main/CHANGELOG.md)):
+  - **Faster, with less memory.** Compared with v1.4.13 on 1,936 benchmark ontologies, it decides 1,906 instead of 1,895 in 60 s, in about half the time, and its highest memory use falls from 20.3 to 4.1 GiB.
+  - **Reading functional syntax is proved** against the W3C grammar. Text that breaks the grammar now raises `UnsupportedError`; some of it used to be read, at times with a wrong meaning.
+  - **Classification and consistency always answer** on rule-free ontologies that pass the strict OWL 2 DL checks, given enough time and memory. This is proved too.
+  - **More answers with rules.** Large ontologies with SWRL rules are classified, and rules over data values that nobody asserted get exact answers where SABRINA used to say `UNKNOWN`.
+
 ## 0.1.10 (2026-12-19)
 
 ### Added
