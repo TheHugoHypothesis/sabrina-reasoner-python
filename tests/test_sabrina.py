@@ -87,9 +87,9 @@ def test_unsupported(r):
 
 
 # Inconsistent under the rule semantics: a's dF-value is above 5 (range of r), the rule copies it
-# into s, and dF is disjoint from s. Grounding data variables on candidate literals misses that
-# instance, and the data-value check cannot decide it, so SABRINA answers UNKNOWN (v1.4.10).
-INEXACT = f"""Prefix(:=<{EX}>)
+# into s, and dF is disjoint from s. The value is asserted nowhere, so SABRINA has to search over
+# the values it may have (it answered UNKNOWN before v1.4.13).
+OPEN_VALUE = f"""Prefix(:=<{EX}>)
 Prefix(xsd:=<http://www.w3.org/2001/XMLSchema#>)
 Prefix(owl:=<http://www.w3.org/2002/07/owl#>)
 Ontology(
@@ -106,12 +106,52 @@ Ontology(
 )"""
 
 
+def test_open_value(r):
+    c = r.classify(OPEN_VALUE)
+    assert not c.consistent and c.lean_verified
+
+
+# No integer has the square 2, but the search only knows linear consequences of a product.
+UNDECIDED = f"""Prefix(:=<{EX}>)
+Prefix(xsd:=<http://www.w3.org/2001/XMLSchema#>)
+Prefix(swrlb:=<http://www.w3.org/2003/11/swrlb#>)
+Ontology(
+  Declaration(Class(:Big)) Declaration(DataProperty(:p)) Declaration(DataProperty(:size))
+  Declaration(NamedIndividual(:a))
+  ClassAssertion(DataSomeValuesFrom(:p xsd:integer) :a)
+  DLSafeRule(Body(DataPropertyAtom(:p Variable(:x) Variable(:v))
+      BuiltInAtom(swrlb:multiply Variable(:w) Variable(:v) Variable(:v)))
+    Head(DataPropertyAtom(:size Variable(:x) Variable(:w))))
+  DataPropertyRange(:size DataOneOf("2"^^xsd:integer))
+  SubClassOf(DataSomeValuesFrom(:size xsd:integer) :Big)
+)"""
+
+
 def test_undecided(r):
     with pytest.raises(UndecidedError) as e:
-        r.classify(INEXACT)
+        r.classify(UNDECIDED)
     assert "grounding" in (e.value.result.reason or "")
     with pytest.raises(UndecidedError):
-        r.materialize(INEXACT)
+        r.materialize(UNDECIDED)
+
+
+# OWL 2 does not allow the pattern "[a": it is no regular expression.
+BAD_PATTERN = f"""Prefix(:=<{EX}>)
+Prefix(xsd:=<http://www.w3.org/2001/XMLSchema#>)
+Ontology(
+  Declaration(Class(:A)) Declaration(Class(:B)) Declaration(DataProperty(:p))
+  SubClassOf(:A :B)
+  SubClassOf(:A DataSomeValuesFrom(:p DatatypeRestriction(xsd:string xsd:pattern "[a"^^xsd:string)))
+)"""
+
+
+def test_warnings(r):
+    c = r.classify(BAD_PATTERN)
+    assert (EX + "A", EX + "B") in c.subsumptions
+    assert len(c.warnings) == 1 and "pattern" in c.warnings[0] and not c.lean_verified
+    assert r.classify(ANIMALS).warnings == []
+    with pytest.raises(UnsupportedError):
+        Reasoner(dl_profile="owl2-dl-strict").classify(BAD_PATTERN)
 
 
 def test_session():

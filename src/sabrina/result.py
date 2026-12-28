@@ -59,6 +59,13 @@ class Result:
     def reason(self) -> Optional[str]:
         return self.raw.get("reason")
 
+    @property
+    def warnings(self) -> list[str]:
+        """Parts of the document that SABRINA could not take literally, such as a datatype restriction
+        OWL 2 does not allow, and how it read them. The answer is about that reading, so it is not
+        `lean_verified`; `dl_profile="owl2-dl-strict"` refuses such documents instead."""
+        return list(self.raw.get("warnings", []))
+
     def __getitem__(self, key: str) -> Any:
         return self.raw[key]
 
