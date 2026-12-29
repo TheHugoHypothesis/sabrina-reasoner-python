@@ -59,7 +59,7 @@ class Reasoner:
                  catalog: Optional[Source] = None, import_dir: Optional[Source] = None,
                  dl_profile: Optional[str] = None, swrl_profile: Optional[str] = None,
                  strategy: Optional[str] = None, budget: Union[str, Mapping[str, object], None] = None,
-                 timeout: Optional[float] = None):
+                 memory: Optional[str] = None, timeout: Optional[float] = None):
         self.executable = find_executable("sabrina-query", executable)
         self.workers = workers
         self.catalog = catalog
@@ -68,6 +68,7 @@ class Reasoner:
         self.swrl_profile = swrl_profile
         self.strategy = strategy
         self.budget = budget
+        self.memory = memory
         self.timeout = timeout
 
     # -- plumbing -------------------------------------------------------------------------
@@ -78,6 +79,7 @@ class Reasoner:
         if self.import_dir: a += ["--import-dir", os.fspath(self.import_dir)]
         if self.dl_profile: a += ["--dl-profile", self.dl_profile]
         if self.swrl_profile: a += ["--swrl-profile", self.swrl_profile]
+        if self.memory: a += ["--memory", self.memory]
         return a
 
     def _engine_args(self) -> list[str]:

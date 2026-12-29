@@ -1,53 +1,53 @@
 {
   "repository": "TheHugoHypothesis/sabrina-reasoner",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "platforms": {
     "linux-x86_64": {
       "sabrina-query": {
         "asset": "sabrina-query-linux-x86_64",
-        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.0/sabrina-query-linux-x86_64",
-        "sha256": "55eeaeeb7022f73edf26631c13c528fff4cda532162bb76ad07d19725b31e54b"
+        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.1/sabrina-query-linux-x86_64",
+        "sha256": "e5c8a6b080e26983db11dd902fdfa3d5c0bf76d33333c9626ae0f79f9b50fccc"
       },
       "sabrina-session": {
         "asset": "sabrina-session-linux-x86_64",
-        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.0/sabrina-session-linux-x86_64",
-        "sha256": "2de695226a216030c82ce1f629601370f909b5cb05c8f2444d660fb13f03af54"
+        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.1/sabrina-session-linux-x86_64",
+        "sha256": "e4645b33b6ff26385e27d6dda5759c1136ae3d1c30b7d78a30b7ef4fb644ae11"
       }
     },
     "macos-arm64": {
       "sabrina-query": {
         "asset": "sabrina-query-macos-arm64",
-        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.0/sabrina-query-macos-arm64",
-        "sha256": "80f6df87a6f9c1f6b5324a2a8852aee3d3450e0704e879933f82d71357718f6d"
+        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.1/sabrina-query-macos-arm64",
+        "sha256": "6079d5131626315bec07758808ed4c831361619a6ea08fdc92d2071e1e12f097"
       },
       "sabrina-session": {
         "asset": "sabrina-session-macos-arm64",
-        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.0/sabrina-session-macos-arm64",
-        "sha256": "59b31aa7a1ad2ba79fc06fd83a42187b408b230fe606c489876236d687ef2655"
+        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.1/sabrina-session-macos-arm64",
+        "sha256": "f29288d0b2e2246c4fb6e7196b1212e4d5a4ebcf1855bd394eaa982cab441f36"
       }
     },
     "macos-x86_64": {
       "sabrina-query": {
         "asset": "sabrina-query-macos-x86_64",
-        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.0/sabrina-query-macos-x86_64",
-        "sha256": "4b118a7eed39b8f11f1d998d7ffce82987beabdfee925d2a26da4f795699bbfc"
+        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.1/sabrina-query-macos-x86_64",
+        "sha256": "895324bc6f165cce76dd5bf65319e4c458ee5b27226ac6d7714ec81c6a5a880a"
       },
       "sabrina-session": {
         "asset": "sabrina-session-macos-x86_64",
-        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.0/sabrina-session-macos-x86_64",
-        "sha256": "1cbb97fc57c4d5b424b1aa3c4e64befeb775dd55b8a4efa609ccedd29fe8dcdb"
+        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.1/sabrina-session-macos-x86_64",
+        "sha256": "43e84d926cc74e5564ed924c1d10ec3ddb78e74f9236a2bab9bae4b9b96ae5a8"
       }
     },
     "windows-x86_64": {
       "sabrina-query": {
         "asset": "sabrina-query-windows-x86_64.exe",
-        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.0/sabrina-query-windows-x86_64.exe",
-        "sha256": "6e7a81b53cabda93c3d7e7655998d25cd739c5205361d6594b238945b26c3c46"
+        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.1/sabrina-query-windows-x86_64.exe",
+        "sha256": "f6946bc37271baa4df8a313199354f41d4808c009fe732fbc305f188605ed3c3"
       },
       "sabrina-session": {
         "asset": "sabrina-session-windows-x86_64.exe",
-        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.0/sabrina-session-windows-x86_64.exe",
-        "sha256": "4a7e589e9d7ec0f13b6c5f79e3fe9a5e899b7561747dfccda5b3ae982c1b30ce"
+        "url": "https://github.com/TheHugoHypothesis/sabrina-reasoner/releases/download/v1.5.1/sabrina-session-windows-x86_64.exe",
+        "sha256": "3a2205779d3b6bc22495d6ea31f568bb8a32ac6381ebb5e4e76e19742a648556"
       }
     }
   }

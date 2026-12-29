@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1 (2026-12-29)
+
+### Added
+
+- **`memory=` on `Reasoner` and `Session`:** passes `--memory <size|none>` (e.g. `"4G"`, `"512M"`, `"none"`) to `sabrina-query` and `sabrina-session` so SABRINA trades speed for lower RAM in stages and exits cleanly with `UndecidedError` (`UNKNOWN`) instead of being OOM-killed.
+- **`Result.text_verified`:** `True` when a single Lean proof (`Claim.ofText`) ties the answer directly to the raw `.ofn` input text.
+- **`Result.ill_formed_literals`:** lists built-in OWL 2 literals outside their lexical space (W3C §5.7, e.g. `"300"^^xsd:byte`), for which SABRINA withdraws `lean_verified` and `text_verified` under the default profile (`dl_profile="owl2-dl-strict"` still raises `UnsupportedError`).
+
+### Changed
+
+- Bundles SABRINA v1.5.1 (was v1.5.0; [full changelog](https://github.com/TheHugoHypothesis/sabrina-reasoner/blob/main/CHANGELOG.md)):
+  - **Memory budget and zero OOM kills** across all 6,936 benchmark ontologies (`15 → 0` OOMs, `6,788 → 6,799` solved).
+  - **Stronger nominal, enumeration, and `HasKey` reasoning** directly in the coupled engine (wide-corpus nominals unsolved rate cut from `7.0%` to `4.5%`).
+  - **Text-level `.ofn` proofs (`text_verified`)** and **complete `--explain`** over undefined datatypes and original invalid restrictions.
+  - **Cleaner RDF handling:** annotated `owl:Axiom` reification lists map with zero unmapped triples, and ill-formed built-in literals are flagged under `ill_formed_literals`.
+
 ## 0.2.0 (2026-12-28)
 
 ### Added

@@ -190,3 +190,41 @@ def test_session_catalog(tmp_path):
     with Session(catalog=tmp_path / "catalog-v001.xml") as s:
         s.load(main)
         assert s.entails("ClassAssertion(<http://e.org/Mammal> <http://e.org/rex>)").entailed
+
+
+def test_text_verified_and_memory(r):
+    c = r.classify(ANIMALS)
+    assert c.lean_verified and c.text_verified
+    ttl = f"@prefix : <{EX}> .\n@prefix owl: <http://www.w3.org/2002/07/owl#> .\n:A a owl:Class .\n"
+    ct = r.classify(ttl)
+    assert ct.lean_verified and not ct.text_verified
+    cm = Reasoner(workers=2, memory="2G").classify(ANIMALS)
+    assert cm.lean_verified and cm.text_verified
+    with Session(memory="2G") as s:
+        assert s.load(ANIMALS)["ok"]
+        assert s.classify().lean_verified
+
+
+def test_ill_formed_literals_and_reification_lists(r):
+    bad_lit = (
+        f"@prefix : <{EX}> .\n"
+        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+        ':i :p "300"^^xsd:byte , "c"^^xsd:byte .\n'
+    )
+    c = r.classify(bad_lit)
+    assert not c.lean_verified and not c.text_verified
+    assert len(c.ill_formed_literals) == 2
+    with pytest.raises(UnsupportedError):
+        Reasoner(dl_profile="owl2-dl-strict").classify(bad_lit)
+
+    reified = (
+        f"@prefix : <{EX}> .\n"
+        "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+        ":A a owl:Class . :B a owl:Class . :D a owl:Class .\n"
+        ":note a owl:AnnotationProperty .\n"
+        ":D owl:disjointUnionOf ( :A :B ) .\n"
+        '[ a owl:Axiom ; owl:annotatedSource :D ; owl:annotatedProperty owl:disjointUnionOf ;'
+        '  owl:annotatedTarget ( :A :B ) ; :note "union" ] .\n'
+    )
+    cr = r.classify(reified)
+    assert cr.lean_verified and cr.get("unmapped_triples") is None

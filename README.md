@@ -3,8 +3,9 @@
 Python client for [SABRINA](https://github.com/TheHugoHypothesis/sabrina-reasoner), a verified reasoner for OWL 2 DL ontologies and DL-safe SWRL rules, written in Lean 4. Every answer says what guarantees it carries:
 
 - `lean_verified`: it came from an engine proved correct in Lean, or from a certificate a proved checker accepted.
+- `text_verified`: a single Lean proof ties the answer directly to the raw `.ofn` input text.
 - `real_semantics_certified`: a theorem states it under the official OWL 2 Direct Semantics with the OWL 2 datatype map (`owl:real` included).
-- `certified`: both.
+- `certified`: `lean_verified` and `real_semantics_certified`.
 
 ## Install
 
@@ -29,11 +30,11 @@ Every method takes a path or the ontology text (Functional Syntax, Turtle, N-Tri
 ```python
 from sabrina import Reasoner
 
-r = Reasoner(workers=16)                      # also: catalog=, import_dir=, dl_profile=, swrl_profile=
+r = Reasoner(workers=16)                      # also: memory="4G", catalog=, import_dir=, dl_profile=, swrl_profile=
 c = r.classify("pizza.owl")
 c.consistent, c.unsatisfiable, c.direct_parents, c.equivalences, c.subsumptions
-c.lean_verified, c.real_semantics_certified
-c.warnings                                    # parts of the document OWL 2 does not allow, and how they were read
+c.lean_verified, c.text_verified, c.real_semantics_certified
+c.warnings, c.ill_formed_literals             # permissive-mode diagnostics (withdraw lean_verified)
 
 r.realize("abox.ttl").types                   # individual -> every entailed named class
 r.materialize("abox.ttl").text                # inferred axioms (OFN; format="ttl" / "rdfxml")

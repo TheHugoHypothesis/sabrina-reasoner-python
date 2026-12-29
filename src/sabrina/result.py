@@ -46,6 +46,12 @@ class Result:
         return bool(self.raw.get("lean_verified", False))
 
     @property
+    def text_verified(self) -> bool:
+        """True when a single Lean proof (`Claim.ofText`) ties the answer directly to the raw
+        `.ofn` input text (self-contained `.ofn` with no imports or permissive rewrites)."""
+        return bool(self.raw.get("text_verified", False))
+
+    @property
     def real_semantics_certified(self) -> bool:
         """A theorem states the answer under the official OWL 2 datatype map (`owl:real` included)."""
         return bool(self.raw.get("real_semantics_certified", False))
@@ -65,6 +71,13 @@ class Result:
         OWL 2 does not allow, and how it read them. The answer is about that reading, so it is not
         `lean_verified`; `dl_profile="owl2-dl-strict"` refuses such documents instead."""
         return list(self.raw.get("warnings", []))
+
+    @property
+    def ill_formed_literals(self) -> list[str]:
+        """Built-in OWL 2 literals outside their lexical space (W3C §5.7), such as
+        `"300"^^<...#byte>`. When non-empty under the default profile, `lean_verified` and
+        `text_verified` are False; `dl_profile="owl2-dl-strict"` refuses the document instead."""
+        return list(self.raw.get("ill_formed_literals", []))
 
     def __getitem__(self, key: str) -> Any:
         return self.raw[key]

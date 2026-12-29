@@ -44,10 +44,15 @@ class Session:
             s.entails("ClassAssertion(:Mammal :fido)").entailed
     """
 
-    def __init__(self, executable: Optional[Source] = None, *, catalog: Optional[Source] = None):
+    def __init__(self, executable: Optional[Source] = None, *, catalog: Optional[Source] = None,
+                 memory: Optional[str] = None):
         self.catalog = catalog
+        self.memory = memory
         self.executable = find_executable("sabrina-session", executable)
-        self._proc = subprocess.Popen([self.executable], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        cmd = [self.executable]
+        if memory:
+            cmd += ["--memory", memory]
+        self._proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                       stderr=subprocess.DEVNULL, text=True, bufsize=1)
         self._ids = itertools.count(1)
 
