@@ -1,7 +1,21 @@
 """Paths versus ontology text."""
 import pytest
 
+from sabrina import Reasoner, Session
+from sabrina._exe import ExecutableNotFound, find_executable
 from sabrina.reasoner import _is_path
+
+
+def test_missing_explicit_executable_is_an_error(tmp_path):
+    missing = tmp_path / "no-such-sabrina"
+    with pytest.raises(ExecutableNotFound, match="no-such-sabrina"):
+        find_executable("sabrina-query", missing)
+    with pytest.raises(ExecutableNotFound):
+        Reasoner(executable=missing)
+    with pytest.raises(ExecutableNotFound):
+        Session(executable=missing)
+    with pytest.raises(ExecutableNotFound):
+        find_executable("sabrina-query", "")
 
 
 def test_missing_file_is_an_error(tmp_path, monkeypatch):

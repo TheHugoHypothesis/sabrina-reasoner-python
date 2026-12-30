@@ -29,13 +29,17 @@ def _runnable(path: str) -> bool:
 def find_executable(name: str, explicit: str | os.PathLike | None = None) -> str:
     """Path of `sabrina-query` or `sabrina-session`.
 
-    Looked up in order: the explicit path; `SABRINA_QUERY` / `SABRINA_SESSION`
-    (`SABRINA_EXE` for the query binary); `$SABRINA_BIN_DIR/<name>`; the binary bundled in the
-    platform wheel (the locked release, `sabrina.SABRINA_VERSION`); `<name>` on `PATH`.
+    If `explicit` is given, it must be a runnable file or `ExecutableNotFound` is raised.
+    Otherwise looked up in order: `SABRINA_QUERY` / `SABRINA_SESSION` (`SABRINA_EXE` for the
+    query binary); `$SABRINA_BIN_DIR/<name>`; the binary bundled in the platform wheel (the
+    locked release, `sabrina.SABRINA_VERSION`); `<name>` on `PATH`.
     """
+    if explicit is not None:
+        path = os.fspath(explicit)
+        if not path or not _runnable(path):
+            raise ExecutableNotFound(f"{name} executable not found or not executable: {path!r}")
+        return path
     candidates: list[str] = []
-    if explicit:
-        candidates.append(os.fspath(explicit))
     for var in _ENV.get(name, ()):
         if os.environ.get(var):
             candidates.append(os.environ[var])
